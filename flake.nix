@@ -32,6 +32,7 @@
         pkgs.gzip
         pkgs.procps
         pkgs.less
+        pkgs.nano
         pkgs.curl
         pkgs.glibc.bin
       ];
@@ -93,18 +94,12 @@
           pkgs.dockerTools.binSh
           pkgs.dockerTools.caCertificates
           bashrc
-          (pkgs.writeTextDir "etc/passwd" ''
-            root:x:0:0::/root:/bin/bash
-            dev:x:1000:1000::/home/dev:/bin/bash
-          '')
-          (pkgs.writeTextDir "etc/group" ''
-            root:x:0:
-            dev:x:1000:
-          '')
         ];
         fakeRootCommands = ''
-          mkdir -p tmp home/dev workspace lib64
+          mkdir -p tmp home/dev workspace lib64 etc
           chmod 1777 tmp
+          printf 'root:x:0:0::/root:/bin/bash\ndev:x:1000:1000::/home/dev:/bin/bash\n' > etc/passwd
+          printf 'root:x:0:\ndev:x:1000:\n' > etc/group
           chown 1000:1000 home/dev workspace
           ln -s ${pkgs.nix-ld}/libexec/nix-ld lib64/ld-linux-x86-64.so.2
         '';
