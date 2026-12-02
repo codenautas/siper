@@ -10,7 +10,7 @@ db:
   user: siper_admin
   password: cambiar_esta_clave
   owner: siper_owner
-modulo-fichadas-db:
+x-modulo-fichadas-db:
   user: usuario
   password: cambiar_esta_clave
   server: host o ip
@@ -20,7 +20,7 @@ modulo-fichadas-db:
     encrypt: false
     trustServerCertificate: true
 install:
-  pg_triggers: all
+  pg-triggers: all
   dump:
     drop-his: false # for-test: true
     db:

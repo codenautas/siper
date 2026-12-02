@@ -1,6 +1,8 @@
 # Usando Nix
 
-El archivo `flake.nix` define el ambiente de desarrollo: Node.js 22, PostgreSQL 18, git y yq.
+El archivo `flake.nix` define el ambiente de desarrollo: Node.js 22, PostgreSQL 18, git, yq
+y los scripts de coderun (`run-sql`, `install-dev-env` y `pg-env.sh`).
+Nix los descarga solo y fija sus versiones en `flake.lock`.
 
 ## Instalación de la máquina local
 
@@ -57,19 +59,15 @@ groups
 Instalar [direnv](https://direnv.net/) con [nix-direnv](https://github.com/nix-community/nix-direnv)
 para que la terminal y Visual Studio Code (con la extensión WSL) entren al ambiente solos.
 
-### coderun
-
-Clonar coderun dentro del sistema de archivos de WSL (no en `/mnt/c`) y agregar `coderun/devel` al `PATH`.
-De ahí se toman `run-sql`, `install-dev-env` y `pg-env.sh`.
-
 ## Instalación del ambiente de SiPer
 
 Se hace una sola vez por cada copia del repositorio.
 
-Clonar este repositorio dentro del sistema de archivos de WSL (no en `/mnt/c`)
-y desde su carpeta ejecutar:
+En la terminal de Ubuntu, dentro del sistema de archivos de WSL (no en `/mnt/c`):
 
 ```sh
+git clone https://github.com/codenautas/siper ~/npm/siper
+cd ~/npm/siper
 nix run .#install
 ```
 
@@ -82,9 +80,21 @@ Se detiene ante el primer error y no se ejecuta si `local-config.yaml` o `local-
 
 ## Desarrollo
 
-Se entra al ambiente con `nix develop` (o automáticamente con direnv).
+Todos los comandos de desarrollo se ejecutan dentro del ambiente.
+Se entra con `nix develop` desde la carpeta del repositorio (o automáticamente con direnv) y se sale con `exit`.
+
 Al entrar no se modifica nada: solo se inicia la instancia de PostgreSQL si estaba detenida
 (queda corriendo al salir; se detiene con `pg_ctl stop`).
+
+`nix develop` no cambia el prompt. Para saber si se está dentro del ambiente:
+
+```sh
+which node
+```
+
+Dentro del ambiente muestra una ruta que empieza con `/nix/store/`.
+Fuera del ambiente WSL puede encontrar los programas instalados en Windows (por ejemplo `npm`),
+que fallan con mensajes que no tienen relación con el problema (como `UNC paths are not supported`).
 
 Son los mismos comandos que en Windows, sin `call`:
 

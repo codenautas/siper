@@ -1,0 +1,44 @@
+{
+  "nodes": {
+    "coderun": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795528048,
+        "narHash": "sha256-UV6CX5hyjIrQV7+PpJpDwJkfC/cNAD6m3oEFxGmmIAc=",
+        "owner": "codenautas",
+        "repo": "coderun",
+        "rev": "258059afb6b6f28aa34a8249e5fe52e7c118f48b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "codenautas",
+        "repo": "coderun",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795370043,
+        "narHash": "sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0dc498bfe49baeb18b0f9891e800b53bb2603193",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "coderun": "coderun",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

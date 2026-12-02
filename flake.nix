@@ -20,6 +20,41 @@
         pkgs.yq-go
       ];
       coderunDevel = "${coderun}/devel";
+
+      basicas = [
+        pkgs.bashInteractive
+        pkgs.coreutils
+        pkgs.findutils
+        pkgs.gnugrep
+        pkgs.gnused
+        pkgs.gawk
+        pkgs.gnutar
+        pkgs.gzip
+        pkgs.procps
+        pkgs.less
+        pkgs.curl
+        pkgs.glibc.bin
+      ];
+
+      entrypoint = pkgs.writeShellScript "entrypoint" ''
+        if [ "$#" -gt 0 ]; then
+          exec "$@"
+        fi
+        cd /workspace
+        if [ -f local-config.yaml ] && [ -d local-pg/data ]; then
+          . pg-env.sh
+          start_pg_if_stopped || echo "Fallo el inicio de PostgreSQL, el detalle esta en local-pg/postgres.log"
+        fi
+        exec sleep infinity
+      '';
+
+      bashrc = pkgs.writeTextDir "etc/bashrc" ''
+        if [ -f /workspace/local-config.yaml ]; then
+          pushd /workspace > /dev/null
+          . pg-env.sh
+          popd > /dev/null
+        fi
+      '';
     in {
       devShells.${system}.default = pkgs.mkShell {
         packages = herramientas;
@@ -48,6 +83,44 @@
             install-dev-env
           '';
         }}/bin/install";
+      };
+
+      packages.${system}.devImage = pkgs.dockerTools.buildLayeredImage {
+        name = "siper-dev";
+        tag = "latest";
+        contents = herramientas ++ basicas ++ [
+          pkgs.dockerTools.usrBinEnv
+          pkgs.dockerTools.binSh
+          pkgs.dockerTools.caCertificates
+          bashrc
+          (pkgs.writeTextDir "etc/passwd" ''
+            root:x:0:0::/root:/bin/bash
+            dev:x:1000:1000::/home/dev:/bin/bash
+          '')
+          (pkgs.writeTextDir "etc/group" ''
+            root:x:0:
+            dev:x:1000:
+          '')
+        ];
+        fakeRootCommands = ''
+          mkdir -p tmp home/dev workspace lib64
+          chmod 1777 tmp
+          chown 1000:1000 home/dev workspace
+          ln -s ${pkgs.nix-ld}/libexec/nix-ld lib64/ld-linux-x86-64.so.2
+        '';
+        config = {
+          User = "1000:1000";
+          WorkingDir = "/workspace";
+          Entrypoint = [ "${entrypoint}" ];
+          Env = [
+            "PATH=${coderunDevel}:/bin:/usr/bin"
+            "HOME=/home/dev"
+            "LANG=C.UTF-8"
+            "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt"
+            "NIX_LD=${pkgs.stdenv.cc.bintools.dynamicLinker}"
+            "NIX_LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib pkgs.zlib pkgs.openssl ]}"
+          ];
+        };
       };
     };
 }
