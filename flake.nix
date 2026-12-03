@@ -33,6 +33,7 @@
         pkgs.procps
         pkgs.less
         pkgs.nano
+        pkgs.which
         pkgs.curl
         pkgs.glibc.bin
       ];
@@ -50,11 +51,14 @@
       '';
 
       bashrc = pkgs.writeTextDir "etc/bashrc" ''
+        PS1='\u@\h:\w\$ '
         if [ -f /workspace/local-config.yaml ]; then
           pushd /workspace > /dev/null
           . pg-env.sh
           popd > /dev/null
         fi
+        alias ls='ls --color=auto'
+        alias grep='grep --color=auto'      
       '';
     in {
       devShells.${system}.default = pkgs.mkShell {
@@ -111,6 +115,7 @@
             "PATH=${coderunDevel}:/bin:/usr/bin"
             "HOME=/home/dev"
             "LANG=C.UTF-8"
+            "BP_TEST_BENCHMARKS=local-nix"
             "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt"
             "NIX_LD=${pkgs.stdenv.cc.bintools.dynamicLinker}"
             "NIX_LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib pkgs.zlib pkgs.openssl ]}"
